@@ -35,8 +35,20 @@ type Turn struct {
 	Seconds  int    `json:"seconds,omitempty"` // time spent answering
 	Score    *int   `json:"score,omitempty"`   // 0..100, nil until answered
 	Reason   string `json:"reason,omitempty"`  // why this score
+	Advice   string `json:"advice,omitempty"`  // tip quoting the answer: what exactly to change
+	Parts    *Parts `json:"parts,omitempty"`   // rubric scores behind Score
 	Main     int    `json:"main"`              // 1-based index of the main question it belongs to
 }
+
+// Parts are the four rubric parts, 0..25 each; Score is their sum.
+type Parts struct {
+	Structure int `json:"structure"` // clear order: situation, task, action, result
+	Evidence  int `json:"evidence"`  // concrete examples from the candidate's own work
+	Impact    int `json:"impact"`    // the result, ideally in numbers, or what was learned
+	Accuracy  int `json:"accuracy"`  // technically correct and answers the question asked
+}
+
+func (p Parts) Sum() int { return p.Structure + p.Evidence + p.Impact + p.Accuracy }
 
 // Report is the final feedback for a finished interview.
 type Report struct {
@@ -45,7 +57,7 @@ type Report struct {
 	Strengths    []string       `json:"strengths"`
 	WeakSpots    []string       `json:"weakSpots"`
 	PracticeNext []string       `json:"practiceNext"`
-	Skills       map[string]int `json:"skills"` // structure, impact, accuracy
+	Skills       map[string]int `json:"skills"` // structure, evidence, impact, accuracy as 0..100
 }
 
 type Interview struct {

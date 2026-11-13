@@ -40,6 +40,16 @@ func main() {
 		log.Fatal(err)
 	}
 
+	mode := "offline scoring (set ANTHROPIC_API_KEY to use Claude)"
+	if s.ai.Enabled() {
+		mode = "Claude " + s.ai.model
+	}
+	go keepAwake()
+	log.Printf("InterviewAI listening on http://localhost%s — %s", addr, mode)
+	log.Fatal(http.ListenAndServe(addr, logRequests(s.routes())))
+}
+
+func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/auth/register", s.register)
 	mux.HandleFunc("POST /api/auth/login", s.login)
@@ -48,6 +58,9 @@ func main() {
 	mux.HandleFunc("PATCH /api/me", s.auth(s.updateMe))
 	mux.HandleFunc("DELETE /api/me", s.auth(s.deleteMe))
 	mux.HandleFunc("GET /api/sample-report", s.sampleReport)
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "ai": s.ai.Enabled()})
+	})
 	mux.HandleFunc("GET /api/interviews", s.auth(s.listInterviews))
 	mux.HandleFunc("DELETE /api/interviews", s.auth(s.deleteInterviews))
 	mux.HandleFunc("POST /api/interviews", s.auth(s.createInterview))
@@ -74,13 +87,7 @@ func main() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(b)
 	})
-
-	mode := "offline scoring (set ANTHROPIC_API_KEY to use Claude)"
-	if s.ai.Enabled() {
-		mode = "Claude " + s.ai.model
-	}
-	log.Printf("InterviewAI listening on http://localhost%s — %s", addr, mode)
-	log.Fatal(http.ListenAndServe(addr, logRequests(mux)))
+	return mux
 }
 
 // ensureDemoUser creates the account from DEMO_EMAIL and DEMO_PASSWORD on
@@ -98,6 +105,28 @@ func ensureDemoUser(store *Store) error {
 	}
 	log.Printf("created demo account %s", email)
 	return store.CreateUser(&User{Name: envOr("DEMO_NAME", "Demo Student"), Email: email, Salt: salt, PassHash: hash})
+}
+
+// keepAwake stops free hosting from putting the app to sleep after 15 idle
+// minutes (the first visit then took 30+ seconds). Every 10 minutes it calls
+// the app's own public health check. Render sets RENDER_EXTERNAL_URL; set
+// KEEP_AWAKE_URL on other hosts, or KEEP_AWAKE=off to disable.
+func keepAwake() {
+	base := envOr("KEEP_AWAKE_URL", os.Getenv("RENDER_EXTERNAL_URL"))
+	if base == "" || os.Getenv("KEEP_AWAKE") == "off" {
+		return
+	}
+	url := strings.TrimRight(base, "/") + "/api/health"
+	log.Printf("keep-awake: checking %s every 10 minutes", url)
+	client := &http.Client{Timeout: 30 * time.Second}
+	for range time.Tick(10 * time.Minute) {
+		resp, err := client.Get(url)
+		if err != nil {
+			log.Printf("keep-awake: %v", err)
+			continue
+		}
+		resp.Body.Close()
+	}
 }
 
 func envOr(k, def string) string {

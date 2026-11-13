@@ -6,7 +6,7 @@ services:
     plan: free
     buildCommand: go build -o app .
     startCommand: ./app
-    healthCheckPath: /api/sample-report
+    healthCheckPath: /api/health
     envVars:
       # Optional: turns on Claude scoring. Render asks for the value when you create the service.
       - key: ANTHROPIC_API_KEY

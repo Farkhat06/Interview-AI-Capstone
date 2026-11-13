@@ -77,7 +77,7 @@ func transcript(iv *Interview) string {
 		}
 		fmt.Fprintf(&b, "Q%d%s: %s\nAnswer: %s\n", i+1, fu, t.Text, orNone(t.Answer))
 		if t.Score != nil {
-			fmt.Fprintf(&b, "Score: %d. Reason: %s\n", *t.Score, t.Reason)
+			fmt.Fprintf(&b, "Score: %d. Reason: %s Advice: %s\n", *t.Score, t.Reason, t.Advice)
 		}
 		b.WriteString("\n")
 	}
@@ -128,18 +128,22 @@ func normKind(k string) string {
 type Evaluation struct {
 	Score    int
 	Reason   string
+	Advice   string
+	Parts    *Parts
 	FollowUp *Turn
 }
 
 func (e *Evaluator) Evaluate(ctx context.Context, iv *Interview, idx int, allowFollowUp bool) Evaluation {
 	t := iv.Turns[idx]
 	if strings.TrimSpace(t.Answer) == "" {
-		return Evaluation{Score: 0, Reason: "no answer was given. Even a short, honest answer scores better than silence."}
+		return Evaluation{Score: 0, Parts: &Parts{}, Reason: "no answer was given.",
+			Advice: "Even a short, honest answer scores better than silence: say what you know, then one example."}
 	}
 	if e.Enabled() {
 		var out struct {
-			Score    int    `json:"score"`
+			Parts    Parts  `json:"parts"`
 			Reason   string `json:"reason"`
+			Advice   string `json:"advice"`
 			FollowUp *struct {
 				Text, Title, Context, Tip string
 			} `json:"followUp"`
@@ -154,21 +158,25 @@ func (e *Evaluator) Evaluate(ctx context.Context, iv *Interview, idx int, allowF
 		}
 		strictness := "Score fairly for the level."
 		if iv.Difficulty == "Hard" {
-			strictness = "Score strictly: expect precise, complete answers with results."
+			strictness = "Hard difficulty: score strictly and expect precise, complete answers with results."
 		} else if iv.Difficulty == "Easy" {
-			strictness = "Score generously but honestly; this is an easy practice session."
+			strictness = "Easy difficulty: score kindly but honestly."
 		}
 		prompt := fmt.Sprintf(`%s
+%s
+%s
 Interview so far:
 %s
-Score the LAST answer from 0 to 100. %s Consider: structure (situation, task, action, result for stories), concrete examples, measurable results, technical accuracy, and clarity. The answer is a speech-to-text transcript, so ignore filler words and small transcription errors.
-Write "reason" as one or two short sentences starting in lowercase, addressed to the candidate as "you": say what was good and the single most useful fix (e.g. "you named the tool and the cause. The result was missing: how much faster did the page load?").
+Score the LAST answer with the rubric.
+Write "reason" as one or two short sentences starting in lowercase, addressed to the candidate as "you": what was good, and which part was weakest.
+Write "advice" as one or two sentences that QUOTE the candidate's own words in “curly quotes” and say exactly what to change or add, e.g. "You stopped at “so I added lazy loading”. Add how much faster the page loaded after the fix." Never give general advice such as "practice more" or "be more confident".
 %s
-Return: {"score":0,"reason":"...","followUp":null or {"text":"the spoken follow-up question","title":"short 2-5 word label","context":"short phrase naming what it follows up on, e.g. the university project you rebuilt in React","tip":"one sentence hint"}}`,
-			describe(iv), transcript(iv), strictness, fu)
+Return: {"parts":{"structure":0,"evidence":0,"impact":0,"accuracy":0},"reason":"...","advice":"...","followUp":null or {"text":"the spoken follow-up question","title":"short 2-5 word label","context":"short phrase naming what it follows up on","tip":"one sentence hint"}}`,
+			describe(iv), rubric, strictness, transcript(iv), fu)
 		err := e.askJSON(ctx, prompt, &out)
 		if err == nil {
-			ev := Evaluation{Score: clamp(out.Score), Reason: out.Reason}
+			p := Parts{part(float64(out.Parts.Structure)), part(float64(out.Parts.Evidence)), part(float64(out.Parts.Impact)), part(float64(out.Parts.Accuracy))}
+			ev := Evaluation{Score: p.Sum(), Reason: out.Reason, Advice: out.Advice, Parts: &p}
 			if allowFollowUp && out.FollowUp != nil && strings.TrimSpace(out.FollowUp.Text) != "" {
 				ev.FollowUp = &Turn{Text: out.FollowUp.Text, Title: out.FollowUp.Title, Context: out.FollowUp.Context,
 					Tip: out.FollowUp.Tip, Kind: t.Kind, FollowUp: true}
@@ -190,17 +198,13 @@ func (e *Evaluator) Report(ctx context.Context, iv *Interview) Report {
 		prompt := fmt.Sprintf(`%s
 Full interview:
 %s
-Write the final feedback report. Return:
-{"summary":"2 sentences: what the candidate does well, then the one change that would raise their score most",
-"strengths":["3 short phrases"],"weakSpots":["3 short phrases"],"practiceNext":["3 short, concrete practice topics"],
-"skills":{"structure":0-100,"impact":0-100,"accuracy":0-100}}
-"structure" = how well answers are organised; "impact" = whether results and outcomes are stated; "accuracy" = technical/factual correctness.`,
+Write the final feedback report. Be specific to THIS interview: refer to questions by name and quote the candidate's own words in “curly quotes”. Never write general tips such as "practice more".
+Return:
+{"summary":"2 sentences: what the candidate does well, then the one change that would raise their score most, quoting their words",
+"strengths":["3 short phrases"],"weakSpots":["3 short phrases"],"practiceNext":["3 short, concrete practice tasks tied to their answers"]}`,
 			describe(iv), transcript(iv))
 		err := e.askJSON(ctx, prompt, &out)
 		if err == nil && out.Summary != "" {
-			for k, v := range out.Skills {
-				out.Skills[k] = clamp(v)
-			}
 			return out
 		}
 		log.Printf("claude report failed, using heuristics: %v", err)

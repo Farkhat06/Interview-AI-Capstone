@@ -225,10 +225,10 @@ function landing() {
     <div class="steps">
       <div class="step"><div class="n">1</div><h3>Set up the interview</h3><p>Choose the job you are preparing for, your level, the interview type and how hard it should be.</p>
         <div class="pills"><span class="pill">Profession</span><span class="pill">Experience level</span><span class="pill">Interview type</span><span class="pill">Difficulty</span></div></div>
-      <div class="step"><div class="n">2</div><h3>Answer out loud</h3><p>The AI asks each question by voice. You answer as in a real interview, and it may ask a follow-up if something is missing.</p>
-        <div class="pills"><span class="pill">Voice questions</span><span class="pill">Speech-to-text</span><span class="pill">Follow-up questions</span></div></div>
-      <div class="step"><div class="n">3</div><h3>Read your report</h3><p>Every answer gets a score from 0 to 100 with a reason, plus your strengths, weak spots and what to practice next.</p>
-        <div class="pills"><span class="pill">Final score</span><span class="pill">Recommendations</span><span class="pill">Progress over time</span></div></div>
+      <div class="step"><div class="n">2</div><h3>Answer out loud</h3><p>The AI asks each question by voice. You answer as in a real interview. You can also read the question on screen, or type your answer instead.</p>
+        <div class="pills"><span class="pill">Voice questions</span><span class="pill">Speech-to-text</span><span class="pill">Type instead</span></div></div>
+      <div class="step"><div class="n">3</div><h3>Read your report</h3><p>Every answer gets a score from 0 to 100 with a reason and a personal tip based on your own words, plus your strengths and weak spots.</p>
+        <div class="pills"><span class="pill">Final score</span><span class="pill">Personal tips</span><span class="pill">Progress over time</span></div></div>
     </div>
   </div></section>
 
@@ -325,7 +325,7 @@ function authPage(mode) {
 
 // ---------- setup ----------
 const PROFESSIONS = ["Frontend developer", "Backend developer", "Data analyst", "QA engineer", "Project manager", "UX designer", "Marketing specialist"];
-const DIFFS = [["Easy", "Common questions, no follow-ups"], ["Medium", "Some follow-up questions"], ["Hard", "Deep follow-ups, stricter scoring"]];
+const DIFFS = [["Easy", "Common questions, kind scoring"], ["Medium", "Typical interview questions"], ["Hard", "Demanding questions, stricter scoring"]];
 
 function setupPage() {
   document.title = "New interview — InterviewAI";
@@ -349,7 +349,7 @@ function setupPage() {
       <div class="setup-group"><h3>Profession</h3><p class="muted">The questions are written for this role.</p><div class="chips" id="roles"></div></div>
       <div class="setup-group"><h3>Experience level</h3><p class="muted">We adjust the depth of the questions.</p><div class="chips" data-key="level"></div></div>
       <div class="setup-group"><h3>Interview type</h3><p class="muted">Technical questions test knowledge; behavioral questions ask about your experience.</p><div class="chips" data-key="type"></div></div>
-      <div class="setup-group"><h3>Difficulty</h3><p class="muted">Harder interviews ask more follow-up questions.</p><div class="diff" id="diff"></div></div>
+      <div class="setup-group"><h3>Difficulty</h3><p class="muted">Harder interviews ask deeper questions and score more strictly.</p><div class="diff" id="diff"></div></div>
     </div>
     <aside class="summary">
       <h2>Your interview</h2>
@@ -430,6 +430,23 @@ function setupPage() {
 
 // ---------- interview ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// Technical word list: speech recognition often mishears interview terms
+// ("props" became "probes" in our Sprint 1 spike). Applied to every transcript.
+const TECH_WORDS = [
+  [/\bprobes\b/gi, "props"], [/\bpro ps\b/gi, "props"],
+  [/\buse state\b/gi, "useState"], [/\buse effect\b/gi, "useEffect"], [/\bset state\b/gi, "setState"],
+  [/\bjava ?script\b/gi, "JavaScript"], [/\btype ?script\b/gi, "TypeScript"], [/\bre-?act\b/gi, "React"],
+  [/\bdev ?tools\b/gi, "DevTools"], [/\blight ?house\b/gi, "Lighthouse"], [/\bflex ?box\b/gi, "Flexbox"],
+  [/\bc s s\b/gi, "CSS"], [/\bh t m l\b/gi, "HTML"], [/\bd o m\b/gi, "DOM"], [/\ba p i\b/gi, "API"],
+  [/\bjason\b/gi, "JSON"], [/\bmy sequel\b/gi, "MySQL"], [/\bpost ?gres\b/gi, "Postgres"], [/\bsequel\b/gi, "SQL"],
+  [/\bno ?sequel\b/gi, "NoSQL"], [/\bnode ?js\b/gi, "Node.js"], [/\bnext ?js\b/gi, "Next.js"],
+  [/\b(git|get) ?hub\b/gi, "GitHub"], [/\bfig ?ma\b/gi, "Figma"], [/\bb ?crypt\b/gi, "bcrypt"],
+  [/\bn plus one\b/gi, "N+1"], [/\ba ?b test/gi, "A/B test"], [/\bk p i\b/gi, "KPI"], [/\bc t r\b/gi, "CTR"],
+  [/\bu x\b/gi, "UX"], [/\bu i\b/gi, "UI"], [/\bw ?cag\b/gi, "WCAG"], [/\bq a\b/gi, "QA"],
+];
+const fixTerms = (text) =>
+  TECH_WORDS.reduce((t, [re, word]) => t.replace(re, (m) => (/^[A-Z]/.test(m) && /^[a-z]/.test(word) ? word[0].toUpperCase() + word.slice(1) : word)), text);
 
 async function interviewPage(id) {
   app.innerHTML = `<div class="loading-page"><div class="spinner"></div></div>`;
@@ -523,7 +540,7 @@ async function interviewPage(id) {
       ${waveHTML(64)}
       <div class="transcript" id="transcript"></div>
       <div class="controls">
-        <button class="big-rec ${recording ? "" : "start"}" id="rec" aria-label="${recording ? "Finish answer" : "Start answering"}"></button>
+        <button class="rec-action ${recording ? "" : "start"}" id="rec">${recording ? "Finish answer" : "Start answering"}</button>
         <span class="help" id="rec-help"></span>
         <div class="btns"><button class="btn btn-outline" id="repeat">Repeat question</button><button class="btn btn-outline" id="type">Type instead</button></div>
       </div>`;
@@ -543,7 +560,7 @@ async function interviewPage(id) {
       el.innerHTML = `${esc(finalText)} <span class="interim">${esc(interimText)}</span>`;
     }
     const help = $("#rec-help");
-    if (help) help.textContent = recording ? "Press when you finish your answer, or wait 4 seconds of silence" : "Press to start answering";
+    if (help) help.textContent = recording ? "Press “Finish answer” when you are done, or stay silent for 4 seconds" : "Press “Start answering” and speak";
   }
 
   function startRecording() {
@@ -559,8 +576,8 @@ async function interviewPage(id) {
       interimText = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
-        if (r.isFinal) finalText = (finalText + " " + r[0].transcript.trim()).trim();
-        else interimText += r[0].transcript;
+        if (r.isFinal) finalText = fixTerms((finalText + " " + r[0].transcript.trim()).trim());
+        else interimText += fixTerms(r[0].transcript);
       }
       drawTranscript();
       armSilence();
@@ -715,6 +732,8 @@ async function reportPage(id) {
         <div>
           <h3>${esc(t.text)} ${t.followUp ? `<span class="badge badge-grey">Follow-up</span>` : ""}</h3>
           <p class="reason"><b>Reason:</b> ${esc(t.reason)}</p>
+          ${t.advice ? `<p class="advice"><b>Try this:</b> ${esc(t.advice)}</p>` : ""}
+          ${t.parts ? `<p class="parts">Structure ${t.parts.structure}/25 · Evidence ${t.parts.evidence}/25 · Result ${t.parts.impact}/25 · Accuracy ${t.parts.accuracy}/25</p>` : ""}
           ${t.answer ? `<details><summary>Your answer${t.seconds ? ` · ${mmss(t.seconds)}` : ""}</summary><p>${esc(t.answer)}</p></details>` : ""}
         </div>
         <div><div class="sc">${t.score}</div><div class="bar"><i class="${scoreClass(t.score)}" style="width:${t.score}%"></i></div></div>
@@ -751,7 +770,7 @@ async function historyPage() {
   }
   const avg = done.length ? Math.round(done.reduce((s, x) => s + x.score, 0) / done.length) : null;
   const answers = done.reduce((s, x) => s + (x.answers || 0), 0);
-  const skills = { structure: [], impact: [], accuracy: [] };
+  const skills = { structure: [], evidence: [], impact: [], accuracy: [] };
   done.slice(0, 5).forEach((x) => x.skills && Object.keys(skills).forEach((k) => x.skills[k] != null && skills[k].push(x.skills[k])));
   const sk = (k) => (skills[k].length ? Math.round(skills[k].reduce((a, b) => a + b, 0) / skills[k].length) : null);
   const roles = [...new Set(done.map((x) => x.role))];
@@ -770,10 +789,10 @@ async function historyPage() {
       <div class="stack">
         <div class="stat"><small>Average score</small><div class="v">${avg}</div><p>Across ${done.length} interview${done.length === 1 ? "" : "s"} and ${answers} answer${answers === 1 ? "" : "s"}</p></div>
         <div class="stat"><small>Skills to watch</small>
-          ${[["structure", "Structure of answers"], ["impact", "Results and impact"], ["accuracy", "Technical accuracy"]].map(([k, label]) => {
+          ${[["structure", "Structure of answers"], ["evidence", "Evidence from your work"], ["impact", "Results and impact"], ["accuracy", "Accuracy"]].map(([k, label]) => {
             const v = sk(k);
             if (v == null) return "";
-            const lowest = Math.min(...["structure", "impact", "accuracy"].map(sk).filter((x) => x != null));
+            const lowest = Math.min(...["structure", "evidence", "impact", "accuracy"].map(sk).filter((x) => x != null));
             return `<div class="skill"><div class="row"><span>${label}</span><span>${v}</span></div><div class="bar"><i class="${v === lowest ? "low" : "dark"}" style="width:${v}%"></i></div></div>`;
           }).join("")}
         </div>
@@ -872,8 +891,9 @@ function staticPage(which) {
     help: ["Help", `
       <h2>Which browser should I use?</h2><p>Voice answers work best in Chrome or Edge on desktop and Android, and Safari on iPhone. In other browsers you can type your answers.</p>
       <h2>The microphone does not work</h2><p>Allow microphone access when the browser asks. If you blocked it, click the lock icon in the address bar and allow the microphone, then reload the page.</p>
-      <h2>How is my answer scored?</h2><p>Each answer gets a score from 0 to 100 with a reason. We look at structure, concrete examples, results and technical accuracy. The final score is the average of your answers.</p>
-      <h2>What are follow-up questions?</h2><p>On Medium and Hard difficulty the interviewer may ask a follow-up when something important is missing, just like in a real interview.</p>`],
+      <h2>How is my answer scored?</h2><p>Each answer is scored with a rubric of four parts, up to 25 points each: <b>structure</b> (a clear order: situation, task, action, result), <b>evidence</b> (real examples of what you did yourself), <b>result</b> (what changed, ideally in numbers) and <b>accuracy</b> (correct and on topic). A long answer does not get extra points. The level you choose changes what we expect: an intern is not judged like a middle developer. The final score is the average of your answers.</p>
+      <h2>What is the tip under each answer?</h2><p>It quotes your own words and says exactly what to change, for example: You stopped at “so I added lazy loading”. Add how much faster the page loaded.</p>
+      <h2>Will the interviewer ask follow-up questions?</h2><p>Not yet. Follow-up questions are planned for the next version. For now every interview has 5 questions.</p>`],
   };
   const [title, body] = pages[which];
   document.title = title + " — InterviewAI";

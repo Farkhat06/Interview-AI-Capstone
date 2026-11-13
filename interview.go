@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"net/http"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -111,10 +112,17 @@ func (s *server) getInterview(w http.ResponseWriter, r *http.Request, u *User) {
 	writeJSON(w, http.StatusOK, s.view(iv))
 }
 
+// Follow-up questions (US7) were moved to the next version in Sprint 3.
+// The code stays in place; set FOLLOW_UPS=on to try them.
+var followUpsEnabled = os.Getenv("FOLLOW_UPS") == "on"
+
 // followUpAllowed decides whether the current answer may get a follow-up,
 // based on difficulty: easy never, medium up to two per interview, hard one
 // per main question.
 func followUpAllowed(iv *Interview) bool {
+	if !followUpsEnabled {
+		return false
+	}
 	cur := iv.Turns[len(iv.Turns)-1]
 	if cur.FollowUp {
 		return false
@@ -163,7 +171,7 @@ func (s *server) answer(w http.ResponseWriter, r *http.Request, u *User) {
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	ev := s.ai.Evaluate(ctx, iv, idx, followUpAllowed(iv))
-	cur.Score, cur.Reason = &ev.Score, ev.Reason
+	cur.Score, cur.Reason, cur.Advice, cur.Parts = &ev.Score, ev.Reason, ev.Advice, ev.Parts
 
 	switch {
 	case ev.FollowUp != nil:
@@ -222,6 +230,10 @@ func (s *server) complete(ctx context.Context, iv *Interview) {
 	final := int(math.Round(float64(sum) / float64(len(iv.Turns))))
 	rep := s.ai.Report(ctx, iv)
 	rep.FinalScore = final
+	// Skills always come from the rubric parts, the same for Claude and offline scoring.
+	if sk := skillsFromParts(iv.Turns); sk != nil {
+		rep.Skills = sk
+	}
 	now := time.Now()
 	iv.Status, iv.FinishedAt, iv.Report = "finished", &now, &rep
 }

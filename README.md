@@ -10,7 +10,7 @@ go run .
 
 Then open http://localhost:8080.
 
-Without an API key the app works offline: questions come from a built-in question bank, and answers are scored with simple rules. To use Claude for questions, follow-ups, scoring and reports, set a key before starting:
+Without an API key the app works offline: questions come from a built-in question bank, and answers are scored with simple rules. To use Claude for questions, scoring and reports, set a key before starting:
 
 ```powershell
 $env:ANTHROPIC_API_KEY = "sk-ant-..."
@@ -40,7 +40,7 @@ GitHub Pages can only host static files, so it cannot run this Go server. Use [R
 
 Every push to `master` redeploys automatically.
 
-On the free plan the app sleeps after 15 minutes without visitors (the next visit takes about a minute to wake it), and **files are wiped on every restart or deploy**, so accounts and interviews in `data/db.json` do not last. To keep one shared login working anyway, set `DEMO_EMAIL` and `DEMO_PASSWORD` in the service's **Environment** tab. For lasting data, use a paid plan with a [persistent disk](https://render.com/docs/disks) mounted at `/var/data` and set `DATA_FILE=/var/data/db.json`.
+On the free plan Render puts an app to sleep after 15 minutes without visitors; the app calls its own `/api/health` every 10 minutes to stay awake. **Files are still wiped on every restart or deploy**, so accounts and interviews in `data/db.json` do not last. To keep one shared login working anyway, set `DEMO_EMAIL` and `DEMO_PASSWORD` in the service's **Environment** tab. For lasting data, use a paid plan with a [persistent disk](https://render.com/docs/disks) mounted at `/var/data` and set `DATA_FILE=/var/data/db.json`.
 
 ## Environment variables
 
@@ -54,6 +54,21 @@ On the free plan the app sleeps after 15 minutes without visitors (the next visi
 | `OFFLINE` | — | Set to anything to ignore the API key |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | — | A login created (or its password reset) on every start, so a shared demo account survives restarts |
 | `DEMO_NAME` | `Demo Student` | Name of the demo account |
+| `FOLLOW_UPS` | off | `on` turns on follow-up questions (US7, planned for the next version) |
+| `KEEP_AWAKE` | on when hosted | `off` stops the 10-minute health check that keeps a free host awake |
+| `KEEP_AWAKE_URL` | `RENDER_EXTERNAL_URL` | Public address to ping on hosts other than Render |
+
+## Scoring
+
+Every answer is scored with a four-part rubric, 0–25 points each: **structure**, **evidence**, **result** and **accuracy**. The rubric (prompt version 3) is in `scoring.go`, and the Claude prompt and the offline scoring both use it. Length gives no extra points, the chosen level changes what is expected, and every tip quotes the student's own words. The report's skills are the average of the rubric parts.
+
+## Tests and CI
+
+```bash
+go test ./...
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) checks formatting, vets, tests and builds on every push to `master`.
 
 ## Layout
 
@@ -62,7 +77,9 @@ On the free plan the app sleeps after 15 minutes without visitors (the next visi
 | `main.go` | HTTP server, routes, sign-up/log-in (PBKDF2 hashes, session cookie) |
 | `interview.go` | Interview flow: create, answer, follow-ups, finish, history |
 | `ai.go` | Claude calls: questions, scoring with reasons, final report |
-| `bank.go` | Offline question bank, rule-based scoring, sample report |
+| `bank.go` | Offline question bank |
+| `scoring.go` | Scoring rubric, offline scoring with quoted tips, sample report |
+| `main_test.go` | Tests for login, the full interview, and the scoring rules |
 | `store.go` | Small JSON-file database |
 | `web/` | Single-page frontend: landing, auth, setup, voice interview, report, progress, settings |
 

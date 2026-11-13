@@ -224,10 +224,12 @@ p { margin: 0; }
 .answer-text { width: 100%; min-height: 150px; resize: vertical; padding: 14px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; line-height: 1.55; margin-bottom: 22px; outline: none; }
 .answer-text:focus { border-color: var(--ink); }
 .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.big-rec { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); border: none; display: grid; place-items: center; flex-shrink: 0; }
-.big-rec::after { content: ""; width: 16px; height: 16px; background: #fff; border-radius: 3px; }
-.big-rec.start::after { width: 14px; height: 14px; border-radius: 50%; }
-.big-rec:disabled { opacity: .5; }
+.rec-action { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--accent); color: #fff; border: none; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+.rec-action:hover { background: var(--accent-dark); }
+.rec-action::before { content: ""; width: 13px; height: 13px; background: #fff; border-radius: 2px; }
+.rec-action.start { background: var(--ink); }
+.rec-action.start:hover { background: #2e2e33; }
+.rec-action.start::before { border-radius: 50%; background: var(--accent); }
 .controls .help { font-size: 12px; color: var(--muted); max-width: 320px; flex: 1; min-width: 180px; }
 .controls .btns { display: flex; gap: 10px; margin-left: auto; }
 .side { background: var(--soft); border-radius: 12px; padding: 20px; }
@@ -274,6 +276,9 @@ p { margin: 0; }
 .ans h3 .badge { font-family: var(--serif); }
 .ans .reason { font-size: 12.5px; color: var(--muted); max-width: 640px; }
 .ans .reason b { color: var(--ink); }
+.ans .advice { font-size: 12.5px; color: var(--text); max-width: 640px; margin-top: 8px; padding: 9px 12px; background: var(--green-soft); border-radius: 6px; }
+.ans .advice b { color: var(--green); }
+.ans .parts { font-size: 11.5px; color: var(--faint); margin-top: 8px; }
 .ans details { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
 .ans summary { cursor: pointer; color: var(--ink); font-weight: 500; }
 .ans details p { margin-top: 8px; padding: 12px 14px; background: var(--soft); border-radius: 8px; white-space: pre-wrap; }
@@ -367,6 +372,7 @@ td a:hover { text-decoration: underline; }
   .final-score { font-size: 68px; }
   .stack { grid-template-columns: 1fr; }
   .controls .btns { margin-left: 0; width: 100%; }
+  .rec-action { width: 100%; justify-content: center; }
   .controls .btns .btn { flex: 1; }
   .side { order: 2; }
   .report-head .btns { width: 100%; }
