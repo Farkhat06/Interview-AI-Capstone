@@ -1,0 +1,12 @@
+flowchart LR
+  B["<b>Student device</b><br/>Chrome, Edge, Safari"]
+  GH["<b>GitHub</b><br/>repository, Actions CI"]
+  subgraph RN["Render web service"]
+    G["<b>Go binary</b><br/>API + web files"]
+  end
+  PG[("PostgreSQL<br/>planned")]
+  AN["<b>Claude API</b>"]
+  B -->|"HTTPS"| G
+  GH -->|"deploy"| G
+  G -.-> PG
+  G -->|"HTTPS"| AN

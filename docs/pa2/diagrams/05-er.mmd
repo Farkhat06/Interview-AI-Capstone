@@ -1,0 +1,42 @@
+erDiagram
+  direction LR
+  USER ||--o{ SESSION : "logs in with"
+  USER ||--o{ INTERVIEW : takes
+  INTERVIEW ||--|{ TURN : contains
+  INTERVIEW ||--o| REPORT : "ends with"
+  TURN ||--o| PARTS : "scored by"
+  USER {
+    string id PK
+    string email UK
+    string passHash
+    string salt
+  }
+  SESSION {
+    string token PK
+    string userId FK
+  }
+  INTERVIEW {
+    string id PK
+    string userId FK
+    string role
+    string level
+    string status
+  }
+  TURN {
+    int main
+    string text
+    string answer
+    int score
+    string advice
+  }
+  PARTS {
+    int structure
+    int evidence
+    int impact
+    int accuracy
+  }
+  REPORT {
+    int finalScore
+    string summary
+    map skills
+  }

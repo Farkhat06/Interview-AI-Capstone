@@ -1,0 +1,25 @@
+flowchart LR
+  V(["Visitor"])
+  S(["Student"])
+  C(["Claude API"])
+  subgraph SYS["InterviewAI"]
+    direction TB
+    U1("UC1 View sample")
+    U2("UC2 Log in")
+    U3("UC3 Set up")
+    U4("UC4 Answer")
+    U5("UC5 Read report")
+    U6("UC6 Track progress")
+    U7("UC7 Delete data")
+    U8("UC8 Score")
+  end
+  V --- U1
+  V --- U2
+  S --- U2
+  S --- U3
+  S --- U4
+  S --- U5
+  S --- U6
+  S --- U7
+  U4 -. "include" .-> U8
+  U8 --- C

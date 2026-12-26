@@ -1,0 +1,12 @@
+flowchart TB
+  S["<b>Student</b>"]
+  V["<b>Visitor</b>"]
+  A["<b>InterviewAI</b><br/>asks, scores, explains,<br/>tracks progress"]
+  B["<b>Browser speech</b><br/>voice to text and back"]
+  C["<b>Claude API</b><br/>questions, scores"]
+  S <-->|"answers, feedback"| A
+  A -->|"sample report"| V
+  A <-->|"text, transcript"| B
+  A <-->|"answers without<br/>account data"| C
+  classDef sys fill:#1f3a5f,color:#fff,stroke:#1f3a5f
+  class A sys

@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> Active: create interview (5 questions planned)
+  Active --> Active: answer scored, next question
+  Active --> Finished: last answer scored, report built
+  Active --> Finished: ended early with at least one answer
+  Active --> [*]: ended early with no answers (deleted)
+  Finished --> [*]: user deletes history or account

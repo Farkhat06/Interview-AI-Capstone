@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor S as Student
+  participant W as Web app
+  participant I as Interview flow
+  participant E as Evaluator
+  participant C as Claude API
+  participant R as Offline rubric
+  participant D as Store
+  S->>W: spoken answer
+  W->>I: POST answer
+  I->>D: load interview
+  I->>E: Evaluate(answer)
+  E->>C: rubric + transcript
+  alt valid JSON in time
+    C-->>E: parts, reason, advice
+  else failure or timeout
+    E->>R: score with rules
+    R-->>E: parts, reason, advice
+  end
+  E-->>I: score 0-100
+  I->>D: save turn
+  I-->>W: next question or report

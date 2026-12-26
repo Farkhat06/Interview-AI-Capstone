@@ -1,0 +1,19 @@
+flowchart LR
+  UI["<b>Browser</b><br/>web app, voice<br/>app.js"]
+  subgraph GO["Go server, one binary"]
+    H["<b>HTTP, auth</b><br/>main.go"]
+    I["<b>Interview flow</b><br/>interview.go"]
+    E["<b>Evaluator</b><br/>ai.go"]
+    ST["<b>Store</b><br/>store.go"]
+    R["<b>Offline rubric, bank</b><br/>scoring.go, bank.go"]
+  end
+  CL["<b>Claude API</b>"]
+  DB[("db.json, later<br/>PostgreSQL")]
+  UI -->|"JSON"| H
+  H --> I
+  H --> ST
+  I --> E
+  I --> ST
+  E -->|"first"| CL
+  E -->|"if it fails"| R
+  ST --> DB

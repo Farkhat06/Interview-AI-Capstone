@@ -1,0 +1,47 @@
+{
+  "note": "Synthetic calibration answers drafted with an AI assistant for the PA2 proof of concept. They are not real student data. Expected order per question: weak < medium < strong. In three questions the weak answer is the longest on purpose, to expose length bias. Human-rated answers replace this set in week 7 (see docs/pa2/evaluation-plan.md).",
+  "questions": [
+    {
+      "role": "Backend developer", "kind": "technical", "title": "Slow endpoint",
+      "text": "An API endpoint has become slow. How do you investigate?",
+      "weak": "Slow endpoints are a very common thing and everybody has them sooner or later. I think you should look at it carefully and try to understand what is going on, and maybe restart the server or ask somebody who knows more. Usually it becomes fine again after some time. It is important to stay calm and be responsible when something like this happens, and to keep the team informed about it.",
+      "medium": "I would look at the logs to see which requests are slow and then check the database query. Often the query is missing an index.",
+      "strong": "I start with monitoring to see when latency went up, then I read the logs and profile the handler. In my course project the cause was an N+1 query, so I added an index and a join, and the 95th percentile dropped from 900 to 120 milliseconds."
+    },
+    {
+      "role": "Backend developer", "kind": "technical", "title": "Authentication",
+      "text": "How would you store user passwords safely?",
+      "weak": "I would put them in the database and make sure nobody can open the database.",
+      "medium": "Passwords should be hashed, not kept as plain text, so if the database leaks the attacker does not see them.",
+      "strong": "Never as plain text. I use a slow hash such as bcrypt or Argon2 with a unique salt for each user, because a fast hash can be guessed offline. In my last project I moved 300 accounts from SHA-1 to bcrypt by rehashing at the next login."
+    },
+    {
+      "role": "QA engineer", "kind": "technical", "title": "Writing a bug report",
+      "text": "What makes a good bug report?",
+      "weak": "A good bug report is one that is good for the developer to read. It should be written nicely and politely, because developers are busy people and they do not like it when somebody writes too much or too little. I always try to write in a good way, and people usually understand what I mean, and if they do not understand they can just come to me and ask what I meant by it.",
+      "medium": "It should have the steps to reproduce the bug and what you expected to see. A screenshot helps too.",
+      "strong": "It lets a developer reproduce the bug without asking me: numbered steps, expected and actual result, environment and severity, plus a screenshot. When I added a template with these fields in our student team, reopened bugs went from 8 to 2 in one sprint."
+    },
+    {
+      "role": "Frontend developer", "kind": "behavioral", "title": "Solving a difficult problem",
+      "text": "Tell me about a time you solved a difficult problem.",
+      "weak": "I am a hard-working person and I always solve problems. Difficult problems are not scary for me.",
+      "medium": "In my course project the gallery page was slow. I found that all images loaded at once and changed that.",
+      "strong": "Our events page took six seconds to open a week before the demo, and fixing it was my task. I profiled it, found 200 full-size photos loading at once, and added lazy loading and thumbnails. The page now opens in two seconds."
+    },
+    {
+      "role": "Data analyst", "kind": "behavioral", "title": "Working with feedback",
+      "text": "Tell me about a time you received critical feedback.",
+      "weak": "Feedback is really important for everyone and I think that every person should be open to feedback, because without feedback you cannot grow. We often got feedback at university, and we listened to it, and we discussed it with each other. Some of it was useful and some of it was not so useful, but we were always polite about it and we said thank you to the teacher every time.",
+      "medium": "My teacher said my report was hard to read. I rewrote it with shorter sections and more charts.",
+      "strong": "My supervisor told me my dashboard answered questions nobody asked. I interviewed three users, removed half of the charts and put the main number first. Since then I start every report with the decision it supports, and the team opens it every week instead of once a month."
+    },
+    {
+      "role": "Project manager", "kind": "behavioral", "title": "A missed deadline",
+      "text": "Describe a time you missed a deadline or nearly did. What happened?",
+      "weak": "It was not my fault, the others were late.",
+      "medium": "We almost missed the deadline for a group project because we started late. We worked all weekend and submitted it on time.",
+      "strong": "I nearly missed our release because I had not checked that the payment sandbox needed approval. I told the client on the same day, moved payments to the next release and shipped the rest on time. Now I list external approvals in week one, and the last two releases had no surprises."
+    }
+  ]
+}
