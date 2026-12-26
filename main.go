@@ -24,8 +24,9 @@ var webFS embed.FS
 const cookieName = "iai_session"
 
 type server struct {
-	store *Store
-	ai    *Evaluator
+	store  *Store
+	ai     *Evaluator
+	logins loginLimiter
 }
 
 func main() {
@@ -260,11 +261,18 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid request")
 		return
 	}
-	u, err := s.store.UserByEmail(strings.TrimSpace(in.Email))
+	in.Email = strings.TrimSpace(in.Email)
+	if s.logins.blocked(in.Email) {
+		writeErr(w, http.StatusTooManyRequests, "too many failed logins, please try again in 15 minutes")
+		return
+	}
+	u, err := s.store.UserByEmail(in.Email)
 	if err != nil || subtle.ConstantTimeCompare([]byte(hashPassword(in.Password, u.Salt)), []byte(u.PassHash)) != 1 {
+		s.logins.fail(in.Email)
 		writeErr(w, http.StatusUnauthorized, "wrong email or password")
 		return
 	}
+	s.logins.reset(in.Email)
 	s.startSession(w, r, u)
 }
 
