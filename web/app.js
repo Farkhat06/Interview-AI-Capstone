@@ -324,7 +324,7 @@ function authPage(mode) {
 }
 
 // ---------- setup ----------
-const PROFESSIONS = ["Frontend developer", "Backend developer", "Data analyst", "QA engineer", "Project manager", "UX designer", "Marketing specialist"];
+const PROFESSIONS = ["Frontend developer", "Backend developer", "Data analyst", "QA engineer", "Project manager", "UX designer", "Marketing specialist", "DevOps engineer"];
 const DIFFS = [["Easy", "Common questions, kind scoring"], ["Medium", "Typical interview questions"], ["Hard", "Demanding questions, stricter scoring"]];
 
 function setupPage() {
