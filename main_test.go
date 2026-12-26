@@ -175,3 +175,11 @@ func TestLevelExpectations(t *testing.T) {
 		t.Errorf("intern %d should score above middle %d for the same answer", intern, middle)
 	}
 }
+
+// A decimal number must not cut the quote: "0.2 seconds" used to become "2 seconds".
+func TestQuoteKeepsDecimals(t *testing.T) {
+	got := quote("I added an index. Now search takes 0.2 seconds instead of 3.", true)
+	if want := "“Now search takes 0.2 seconds instead of 3”"; got != want {
+		t.Errorf("quote = %s, want %s", got, want)
+	}
+}

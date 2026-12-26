@@ -39,7 +39,7 @@ var (
 	exRe      = regexp.MustCompile(`\b(for example|for instance|once|project|when i|at my|in my|first i|i built|i added|i used|i worked|i fixed|i made|i wrote)\b`)
 	orderRe   = regexp.MustCompile(`\b(first|then|after that|next|finally|because|so i|in the end)\b`)
 	genericRe = regexp.MustCompile(`\b(hard[- ]?working|team player|fast learner|always|good communicat|responsible|motivated)\b`)
-	sentRe    = regexp.MustCompile(`[^.!?]+[.!?]*`)
+	sentRe    = regexp.MustCompile(`(?:[^.!?]|[.!?]\S)+[.!?]*`) // a dot inside 0.2 or main.go does not end a sentence
 )
 
 type signals struct {
