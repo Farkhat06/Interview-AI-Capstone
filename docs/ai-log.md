@@ -19,7 +19,7 @@ Key prompts (translated from Russian):
 1. "I have the project Interview-AI on GitHub. I need to run it and do the assignments."
 2. The PA2 assignment file, sent without other text.
 3. "Only one person, Farit Farkhat, SE-2409."
-4. "I am the author of the code, and for the supervisor you can put Aitmukhanbetova Elvira."
+4. "I am the author of the code, and for the supervisor you can put Aitmukhanbetova Elvira." (Item 5 corrects the first part.)
 5. "It was a group project, and now it is an individual project."
 
 ## Earlier work

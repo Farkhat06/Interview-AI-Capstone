@@ -2,6 +2,8 @@
 
 In priority and time order. Owner of every item: Farit Farkhat. Estimate in hours: optimistic / likely / pessimistic, and expected = (O + 4L + P) / 6.
 
+Task board: https://github.com/users/Farkhat06/projects/1
+
 | ID | Item | Requirements | Priority | O / L / P | Expected, h | Week | Depends on |
 |---|---|---|---|---|---|---|---|
 | PB-01 | Move storage from JSON file to PostgreSQL | NFR-04 | Must | 10 / 16 / 28 | 17.0 | 5–6 | — |

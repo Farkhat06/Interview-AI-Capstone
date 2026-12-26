@@ -15,7 +15,18 @@ Week dates count from 30 November 2026, because PA2 opened on 14 December in wee
 | 9 | 25 – 31 Jan | PB-10 (finish), PB-11 | M4: release candidate, tag v1.0 |
 | 10 | 1 – 7 Feb | PB-12 | M5: final submission and defence |
 
-**Effort.** 120 hours for weeks 5–10. At 24 hours a week there are 144 hours, so the reserve is 24 hours (17%). The 24 hours are an assumption.
+**Effort.** 120 hours for weeks 5–10. At 24 hours a week there are 144 hours, so the reserve is 24 hours (17%). The 24 hours a week and the 30 November start are approximate.
+
+**Sprints.** Weeks 5–10 are six one-week sprints. PB-01 is split 10 + 7 hours, and PB-10 is split in half.
+
+| Sprint | Week | Items | Hours of 24 | Sprint result |
+|---|---|---|---|---|
+| S1 | 5 | PB-01 (start), PB-02, PB-03 | 21.7 | Safer scoring calls |
+| S2 | 6 | PB-01 (finish), PB-04, PB-05, PB-06 | 22.7 | M2: prototype for midterm review |
+| S3 | 7 | PB-07, PB-08 | 20.0 | Human-rated answer set |
+| S4 | 8 | PB-09, PB-10 (start) | 16.2 | M3: scoring results |
+| S5 | 9 | PB-10 (finish), PB-11 | 20.5 | M4: release candidate, tag v1.0 |
+| S6 | 10 | PB-12 | 18.5 | M5: final submission and defence |
 
 **Order of work.** PB-01 → PB-05 → PB-10 → PB-11 → PB-12 is the longest chain (67 hours). PB-01 → PB-05 → PB-07 → PB-09 → PB-12 is close behind (64 hours).
 
