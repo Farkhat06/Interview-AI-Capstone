@@ -624,15 +624,22 @@ async function interviewPage(id) {
     busy = true;
     clearInterval(answerTick);
     renderAnswerArea();
+    const turn = iv.turns.length - 1;
     try {
-      iv = await api("POST", `/api/interviews/${id}/answer`, { text, seconds });
+      iv = await api("POST", `/api/interviews/${id}/answer`, { text, seconds, turn });
     } catch (err) {
-      busy = false;
-      finalText = text;
-      typing = true;
-      toast(err.message);
-      renderAnswerArea();
-      return;
+      // The answer may be saved even though its reply was lost: check before asking to send it again.
+      const saved = await api("GET", "/api/interviews/" + id).catch(() => null);
+      if (saved && (saved.status === "finished" || saved.turns.length > turn + 1)) {
+        iv = saved;
+      } else {
+        busy = false;
+        finalText = text;
+        typing = true;
+        toast(err.message);
+        renderAnswerArea();
+        return;
+      }
     }
     busy = false;
     finalText = interimText = "";

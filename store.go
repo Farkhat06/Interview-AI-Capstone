@@ -92,6 +92,9 @@ type Store struct {
 
 var errNotFound = errors.New("not found")
 
+// errStale means the interview changed while an answer was being scored.
+var errStale = errors.New("this question has already been answered")
+
 func OpenStore(path string) (*Store, error) {
 	s := &Store{path: path, d: dbData{
 		Users: map[string]*User{}, Sessions: map[string]string{}, Interviews: map[string]*Interview{},
@@ -222,6 +225,21 @@ func (s *Store) UserBySession(tok string) (*User, error) {
 func (s *Store) SaveInterview(iv *Interview) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	c := *iv
+	s.d.Interviews[iv.ID] = &c
+	return s.flush()
+}
+
+// SaveAnswer stores iv only if the saved copy is still active and still has
+// the given number of turns. The check and the write share one lock, so when
+// the same answer arrives twice, only the first copy is saved.
+func (s *Store) SaveAnswer(iv *Interview, turns int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	old, ok := s.d.Interviews[iv.ID]
+	if !ok || old.Status != "active" || len(old.Turns) != turns {
+		return errStale
+	}
 	c := *iv
 	s.d.Interviews[iv.ID] = &c
 	return s.flush()

@@ -20,8 +20,13 @@ func newTestServer(t *testing.T) (*httptest.Server, *http.Client) {
 	}
 	ts := httptest.NewServer((&server{store: store, ai: &Evaluator{}}).routes())
 	t.Cleanup(ts.Close)
+	return ts, newStudent()
+}
+
+// newStudent returns a client with its own cookies, like a separate browser.
+func newStudent() *http.Client {
 	jar, _ := cookiejar.New(nil)
-	return ts, &http.Client{Jar: jar}
+	return &http.Client{Jar: jar}
 }
 
 func call(t *testing.T, c *http.Client, method, url string, body any, out any) int {

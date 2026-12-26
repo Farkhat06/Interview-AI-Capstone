@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"math"
 	"net/http"
 	"os"
@@ -146,6 +147,7 @@ func (s *server) answer(w http.ResponseWriter, r *http.Request, u *User) {
 	var in struct {
 		Text    string
 		Seconds int
+		Turn    *int // index of the question this answers; older pages do not send it
 	}
 	if err := readJSON(r, &in); err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid request")
@@ -161,6 +163,10 @@ func (s *server) answer(w http.ResponseWriter, r *http.Request, u *User) {
 		return
 	}
 	idx := len(iv.Turns) - 1
+	if in.Turn != nil && *in.Turn != idx {
+		writeErr(w, http.StatusConflict, errStale.Error())
+		return
+	}
 	cur := &iv.Turns[idx]
 	cur.Answer = strings.TrimSpace(in.Text)
 	if len(cur.Answer) > 8000 {
@@ -183,7 +189,10 @@ func (s *server) answer(w http.ResponseWriter, r *http.Request, u *User) {
 	default:
 		s.complete(ctx, iv)
 	}
-	if err := s.store.SaveInterview(iv); err != nil {
+	if err := s.store.SaveAnswer(iv, idx+1); errors.Is(err, errStale) {
+		writeErr(w, http.StatusConflict, err.Error())
+		return
+	} else if err != nil {
 		writeErr(w, http.StatusInternalServerError, "could not save answer")
 		return
 	}
