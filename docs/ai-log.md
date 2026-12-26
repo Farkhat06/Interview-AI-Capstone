@@ -30,7 +30,9 @@ What the AI did:
 
 - wrote the code and tests for PB-02, PB-03 and PB-04, and fixed quotes that cut decimal numbers;
 - ran the main scenario in a browser and took the screenshots in `docs/mtr/screens`;
-- drafted the progress report, the demo script, the burndown chart and the revised plan.
+- drafted the progress report, the demo script, the burndown chart and the revised plan;
+- gave Farkhat the steps for adding "DevOps engineer" to the professions; Farkhat made the change, ran the tests and pushed commit `3e2ccb9`;
+- described the scoring limits seen in Farkhat's screenshots of that interview.
 
 Key prompt (translated from Russian): "Next, we have one more assignment", with the MTR assignment file. The choice of PB-02, PB-03 and PB-04 was suggested by the AI.
 
