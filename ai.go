@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/anthropics/anthropic-sdk-go"
 )
@@ -16,8 +17,26 @@ import (
 // ANTHROPIC_API_KEY it uses Claude; otherwise (or if a call fails) it falls
 // back to the built-in question bank and heuristic scoring in bank.go.
 type Evaluator struct {
-	client *anthropic.Client
-	model  string
+	client  *anthropic.Client
+	model   string
+	timeout time.Duration // limit for one model call; 0 means modelTimeout
+}
+
+// modelTimeout is how long a student waits for Claude before the built-in
+// rules take over (NFR-02).
+const modelTimeout = 20 * time.Second
+
+// prices are US dollars per million input and output tokens.
+var prices = map[string]struct{ in, out float64 }{
+	"claude-opus-5-5":  {4, 20},
+	"claude-haiku-5-5": {0.10, 0.50},
+}
+
+// callCost returns the price of one model call in dollars. The second result
+// is false when the model is not in the price list.
+func callCost(model string, in, out int64) (float64, bool) {
+	p, ok := prices[model]
+	return (float64(in)*p.in + float64(out)*p.out) / 1e6, ok
 }
 
 func NewEvaluator() *Evaluator {
@@ -37,6 +56,13 @@ Always reply with a single JSON object and nothing else - no markdown fences, no
 
 // askJSON sends one prompt and decodes the JSON object Claude replies with.
 func (e *Evaluator) askJSON(ctx context.Context, prompt string, out any) error {
+	limit := e.timeout
+	if limit == 0 {
+		limit = modelTimeout
+	}
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	start := time.Now()
 	resp, err := e.client.Messages.New(ctx, anthropic.MessageNewParams{
 		Model:        anthropic.Model(e.model),
 		MaxTokens:    16000,
@@ -47,6 +73,7 @@ func (e *Evaluator) askJSON(ctx context.Context, prompt string, out any) error {
 	if err != nil {
 		return err
 	}
+	e.logUsage(resp.Usage.InputTokens, resp.Usage.OutputTokens, time.Since(start))
 	if resp.StopReason == anthropic.StopReasonRefusal {
 		return errors.New("model declined the request")
 	}
@@ -62,6 +89,15 @@ func (e *Evaluator) askJSON(ctx context.Context, prompt string, out any) error {
 		return fmt.Errorf("no JSON in reply: %.200s", s)
 	}
 	return json.Unmarshal([]byte(s[i:j+1]), out)
+}
+
+// logUsage writes tokens, cost and time of one call. It never logs the answer.
+func (e *Evaluator) logUsage(in, out int64, took time.Duration) {
+	cost := "unknown"
+	if c, ok := callCost(e.model, in, out); ok {
+		cost = fmt.Sprintf("$%.4f", c)
+	}
+	log.Printf("claude usage: model=%s input=%d output=%d cost=%s time=%s", e.model, in, out, cost, took.Round(time.Millisecond))
 }
 
 func describe(iv *Interview) string {
