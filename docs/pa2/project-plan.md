@@ -28,6 +28,17 @@ Week dates count from 30 November 2026, because PA2 opened on 14 December in wee
 | S5 | 9 | PB-10 (finish), PB-11 | 20.5 | M4: release candidate, tag v1.0 |
 | S6 | 10 | PB-12 | 18.5 | M5: final submission and defence |
 
+**Revised at the midterm review.** PB-02, PB-03 and PB-04 (15.8 hours) were finished before S1, so later items move up. The end date does not change.
+
+| Sprint | Week | Items | Hours of 24 |
+|---|---|---|---|
+| S1 | 5 | PB-01, PB-06 | 23.3 |
+| S2 | 6 | PB-05, PB-07 | 17.8 |
+| S3 | 7 | PB-08, PB-09 | 17.7 |
+| S4 | 8 | PB-10 | 11.7 |
+| S5 | 9 | PB-11 | 14.7 |
+| S6 | 10 | PB-12 | 18.5 |
+
 **Order of work.** PB-01 → PB-05 → PB-10 → PB-11 → PB-12 is the longest chain (67 hours). PB-01 → PB-05 → PB-07 → PB-09 → PB-12 is close behind (64 hours).
 
 **If time runs out,** cut in this order: PB-08 (follow-up questions), the accessibility part of PB-11, then the second Claude model in PB-09.

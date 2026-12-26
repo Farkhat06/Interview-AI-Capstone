@@ -21,6 +21,15 @@ Task board: https://github.com/users/Farkhat06/projects/1
 
 Total expected effort: **120 hours**.
 
+## State at tag `mtr`
+
+| Item | State | Evidence |
+|---|---|---|
+| PB-02 | Done, 26 December 2026 | `ai.go`, `ai_test.go` |
+| PB-03 | Done, 26 December 2026 | `flow_test.go`, `store.go`, `web/app.js` |
+| PB-04 | Done, 26 December 2026 | `limit.go`, `limit_test.go`. The counter is in memory, so the item did not have to wait for PB-01 |
+| Other items | Not started | 104 hours left; the new weeks are in [project-plan.md](project-plan.md) |
+
 ## Findings from the code review that became backlog items
 
 - The answer request does not say which question it answers. If the browser sends the same answer twice, the second copy is scored as the answer to the next question (PB-03).

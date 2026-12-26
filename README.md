@@ -70,7 +70,7 @@ go test ./...
 
 GitHub Actions (`.github/workflows/ci.yml`) checks formatting, vets, tests and builds on every push to `master`.
 
-The PA2 proof of concept runs with `go test -run PoC -v ./...`. Requirements, design and the project plan are in [docs/pa2](docs/pa2/README.md).
+The PA2 proof of concept runs with `go test -run PoC -v ./...`. Requirements, design and the project plan are in [docs/pa2](docs/pa2/README.md). The midterm review is in [docs/mtr](docs/mtr/progress-report.md).
 
 ## Layout
 

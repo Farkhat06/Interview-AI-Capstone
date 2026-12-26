@@ -22,6 +22,18 @@ Key prompts (translated from Russian):
 4. "I am the author of the code, and for the supervisor you can put Aitmukhanbetova Elvira." (Item 5 corrects the first part.)
 5. "It was a group project, and now it is an individual project."
 
+## 26 December 2026: midterm review (MTR)
+
+Tool: Claude Opus 5.6 (Claude Code).
+
+What the AI did:
+
+- wrote the code and tests for PB-02, PB-03 and PB-04, and fixed quotes that cut decimal numbers;
+- ran the main scenario in a browser and took the screenshots in `docs/mtr/screens`;
+- drafted the progress report, the demo script, the burndown chart and the revised plan.
+
+Key prompt (translated from Russian): "Next, we have one more assignment", with the MTR assignment file. The choice of PB-02, PB-03 and PB-04 was suggested by the AI.
+
 ## Earlier work
 
 Commit `0c275a3` (13 November 2026, sprints 1–3) lists Claude Opus 5.5 as a co-author. The product itself also uses Claude to write questions and score answers.
